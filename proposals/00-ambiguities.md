@@ -1,13 +1,25 @@
 # 00 Ambiguities and gaps in BRIEF.md (draft 1)
 
-Status: proposal, 2026-11-27. Nothing here changes sections 3 or 7. Each default is what I will use until Martin says otherwise.
+Status: **APPROVED by Martin, 2026-11-27** (relayed by the Hub session; his decisions below). Nothing here changes sections 3 or 7.
+
+## Approved decisions (2026-11-27)
+- **A1, A3, A4, A5, A6, A7, A8, A9, A11, A12: yes**, defaults as written. A8 addition: electronics are negligible weight and stay out of R4.
+- **A2 CHANGED: assume NO duct.** The loop must find out whether a duct helps. The duct is an architecture option the search can switch on, not an assumption; R2's 2.0 m also covers an optional duct. The "~1.8 m disc, likely infeasible" reasoning in item 2 applies only if the duct is switched on.
+- **A4 addition:** crosswind variation (speed and direction) is modelled later, in the robustness stage, not in the first loops.
+- **A10 yes, but CHECK WITH MARTIN:** he sees the referee design before it is used. In addition (C5) he wants an **external check** of the referee by something outside this agent; options are listed in `01-model-plan.md`.
+- **A13 go:** the 08:00-16:00 window is a ceiling; run only when `proploop preflight` says idle.
+- **B go** with the recommended SkyLink rule, read-only; implemented in `proploop preflight` (real labels found on the Mini: see `docs/skylink-detection.md`).
+- **C1-C4 yes.** C4: Martin runs `sudo scripts/install-lock.sh` himself; the agent never does.
+- **Plan shape:** first loops (cheap, quick, coarse), then a deeper evaluation (higher fidelity) of the survivors.
+
+Original proposal follows (defaults were adopted as approved above).
 
 ## A. Ambiguities
 
 | # | Item | Why it matters | Recommended default |
 |---|------|----------------|---------------------|
 | 1 | **R3 boundary:** "electrical input at drive input" does not say whether the drive electronics (excluded from R4 mass) are inside the power figure. | Inverter loss is 2-4% of 12 kW. | DC bus into the inverter. Assume inverter 97% efficient, state it, vary it in robustness runs. |
-| 2 | **R2 vs ideal power:** the duct counts in the 2.0 m, so the disc is smaller than 2 m. Ideal duct power (8.1 kW) assumes disc = 2 m. | With a ~1.8 m disc the ideal duct needs about 9 kW, leaving ~75% overall efficiency for blade, motor, inverter and gearing at 12 kW. Infeasible is a real outcome. | Treat "infeasible, R1+R2+R3 bind" as a likely result and plan the relaxation curve (thrust vs power vs diameter). |
+| 2 | **(CHANGED, no duct by default)** **R2 vs ideal power:** the duct counts in the 2.0 m, so the disc is smaller than 2 m. Ideal duct power (8.1 kW) assumes disc = 2 m. | With a ~1.8 m disc the ideal duct needs about 9 kW, leaving ~75% overall efficiency for blade, motor, inverter and gearing at 12 kW. Infeasible is a real outcome. | Treat "infeasible, R1+R2+R3 bind" as a likely result and plan the relaxation curve (thrust vs power vs diameter). |
 | 3 | **R1 "static thrust":** total thrust of the whole assembly (rotor plus duct)? Free air, no ground or stand interference? | Duct contributes a large share of thrust. | Total axial force on the assembly, free air, no ground effect, stand excluded. |
 | 4 | **R10/R11 crosswind:** wind direction relative to the axis (90 degrees?), and whether "thrust" is axial or total vector. R11 says R5/R6 hold to 8 m/s but not which loads. | Defines the inflow-angle model; ducts suffer most. | Wind 90 degrees to the axis; axial component counts; 8 m/s case includes the side-force load on duct and struts. |
 | 5 | **R5 excitations:** which orders (1P to what?), which modes (blade flap/torsion, duct ring, struts, drivetrain)? "80-110% speed" of what rated speed? | Without a list the check cannot be coded. | Rated speed = speed that gives 1,000 N. Excitations: 1P..8P, blade passing and harmonics, strut passing, motor slot/pole frequency. All modes up to 2x blade passing. Agent proposes list at Document gate. |
