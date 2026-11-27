@@ -19,3 +19,10 @@ Fit to the held-out data; add a third constant when the fit is poor; hide a bad 
 
 ## Results
 (added below after the run)
+
+### Fit result (2026-11-27, model version 2, fingerprint `2c7d61c7141d2bc7`)
+- Fitted: **KS = 0.75** (lift slope = 0.75 x 2 pi, was 0.95) and **KD = 2.56** (drag x 2.56, was 1.0). Both inside the bounds.
+- Data and freedom: 500 numbers (498 UIUC + 2 C-T) for 2 parameters; about 85 independent groups.
+- Fit quality: objective J fell from 0.0479 to 0.0205 (UIUC part 0.0330, C-T part 0.0080). On the open data: power median error 21.8% -> **9.7% (pass)**; thrust median 9.0% -> **15.6% (now fails, bias -15%)**; open Caradonna-Tung thrust +24% -> **+9%, +10% (pass)**. The fit traded UIUC thrust for C-T thrust and power, as the equal dataset weights imply.
+- Caution: a drag scale of 2.56 is large. It is a stand-in for low-Reynolds-number section drag that a single Re-independent constant cannot represent (see report 2).
+- Applied in `src/proploop/model/polar.py` (unlocked). No locked file changed.

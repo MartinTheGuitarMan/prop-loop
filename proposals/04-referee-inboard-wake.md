@@ -19,3 +19,10 @@ Break the momentum limit: FM must stay <= 1 on the 60 random designs (V1). Not u
 
 ## Locked file consequence
 Applying this for real replaces `referee/vortex.py` (locked). I will not touch it. After Martin approves, one step: copy `staging/referee_v2/vortex.py` over `referee/vortex.py`, then Martin re-runs `scripts/install-lock.sh`. Until then the new version is evaluated from the staged copy, and its fingerprint is computed as if the staged file were in place.
+
+### Result (staged v2, 2026-11-27)
+- V1: figure of merit now at most **0.9975** on the 60 random designs (was 1.008): the momentum limit holds.
+- Open V3: thrust median 14.5% and power 11.4% (before: 13.6%, 13.0%): power slightly better, thrust slightly worse; still fails 10%. Open C-T 8 deg: +37%, +39% (before +54%, +56%): better, still fails.
+- Held-out (read once for this version): thrust 12.6% and power 28.1% (4 props), C-T 12 deg +33%, +31%: fails; power under-prediction grows with propeller size (see report 2).
+- Verdict: keeps the momentum limit and improves C-T by 15 points, does not reach the tolerances. Recommended to adopt (it fixes the V1 failure) but it is not a validated referee.
+- Locked file consequence unchanged: `referee/vortex.py` must be replaced by `staging/referee_v2/vortex.py` and re-locked by Martin.

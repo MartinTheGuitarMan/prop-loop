@@ -3,15 +3,15 @@
 **State:** waiting at gate
 
 ## Progress
-Baseline built and validated: FAILS V3 (power under-predicted 11-37%) and V4 (Caradonna-Tung thrust over-predicted 24-56%), passes V2 and the momentum formulas. Held-out read once. No search run.
+Calibration pass done: optimiser passes open power, C-T 8 deg and held-out C-T 12 deg, fails open thrust (15.6%) and held-out V3; referee v2 keeps the momentum limit (FM 0.9975) but fails accuracy. Held-out read once. No search run.
 
 ## Blockers
-- Validation not passed, so no model change or search is justified (plan rule).
-- Hash lock not installed yet; preflight exits 11 until Martin installs it.
+- Validation still not passed (report 2): error grows with propeller size, likely Reynolds-number effects.
+- Referee v2 is only staged: referee/vortex.py needs replacing and a re-lock.
 
 ## Needs Martin
-- Calibrate on the open set only, then re-validate with a new held-out read? Recommendation: yes (docs/validation-report-1.md).
-- Install the lock: cd ~/Code/prop-loop && scripts/install-lock.sh
+- Approve proposals 03 and 04, then re-lock: cd ~/Code/prop-loop && scripts/install-lock.sh (after I copy the staged file in). Recommendation: yes.
+- Allow a Reynolds-dependent correction proposal with larger-prop data? Recommendation: yes, else accept v2 for ranking only.
 
 ## Next
-After Martin's decision: one-page calibration proposal, new model version, re-run validation. Then mass/motor/noise models. No search before he sees the new report.
+After approval: move the staged referee into place, Martin re-locks, I re-run validation to confirm the numbers. No search before he accepts the validation.
