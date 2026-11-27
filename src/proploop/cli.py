@@ -1,7 +1,8 @@
 """Entry points: `proploop preflight|lock|report|initdb`.
 
 preflight order matters: pause flag first (no work, report 'paused'), then hash lock.
-Exit codes: 0 go, 10 paused, 11 lock failure.
+Order: pause flag, time window, hash lock, SkyLink idle check.
+Exit codes: 0 go, 10 paused, 11 lock failure, 12 SkyLink busy, 13 outside the 08:00-16:00 window.
 """
 from __future__ import annotations
 
@@ -9,19 +10,25 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import idle as idlemod
 from . import locks, logdb, pause, report
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def preflight(root: Path = ROOT, lockfile: Path | None = None, flag: Path | None = None,
-              write_report: bool = True) -> int:
+              write_report: bool = True, probe: idlemod.Probe | None = None,
+              check_idle: bool = True, check_window: bool = True) -> int:
+    probe = probe or idlemod.Probe()
     if pause.is_paused(flag):
         if write_report:
             report.write(report.Report(state="paused", progress="Paused by ~/PAUSE_PROPLOOP. Nothing run.",
                                        next_plan="Resume when the flag is removed."), root)
         print("paused")
         return 10
+    if check_window and not idlemod.in_window(probe.now()):
+        print("outside window 08:00-16:00")
+        return 13
     res = locks.verify(root, lockfile)
     for w in res.warnings:
         print(f"warning: {w}", file=sys.stderr)
@@ -33,6 +40,14 @@ def preflight(root: Path = ROOT, lockfile: Path | None = None, flag: Path | None
                                                      "or re-lock yourself if the change is intended."]), root)
         print("LOCK FAILED:\n" + "\n".join(res.problems), file=sys.stderr)
         return 11
+    if check_idle:
+        idle = idlemod.check(probe)
+        if idle.busy:
+            if write_report:
+                report.write(report.Report(state="paused", progress="Waiting: SkyLink has priority and the machine is busy. Nothing run.",
+                                           blockers=idle.reasons[:5], next_plan="Retry at the next scheduled start."), root)
+            print("BUSY (SkyLink priority):\n" + "\n".join(idle.reasons), file=sys.stderr)
+            return 12
     print("ok")
     return 0
 
@@ -40,7 +55,9 @@ def preflight(root: Path = ROOT, lockfile: Path | None = None, flag: Path | None
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="proploop")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("preflight", help="pause flag, then hash lock; run before every run/session")
+    pf = sub.add_parser("preflight", help="pause flag, window, hash lock, SkyLink idle; run before every run/session")
+    pf.add_argument("--skip-idle", action="store_true", help="dev only: skip the SkyLink idle check")
+    pf.add_argument("--ignore-window", action="store_true", help="dev only: ignore the 08:00-16:00 window")
     lk = sub.add_parser("lock", help="HUMAN ONLY: (re)write the lock manifest")
     lk.add_argument("--to", type=Path, default=None, help="manifest path (default: PROPLOOP_LOCKFILE or system path)")
     rp = sub.add_parser("report", help="write today's report")
@@ -51,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     db.add_argument("path", type=Path, nargs="?", default=ROOT / "data" / "designs.sqlite")
     a = ap.parse_args(argv)
     if a.cmd == "preflight":
-        return preflight()
+        return preflight(check_idle=not a.skip_idle, check_window=not a.ignore_window)
     if a.cmd == "lock":
         target = a.to or locks.lockfile_path()
         files = locks.write_lockfile(ROOT, target)

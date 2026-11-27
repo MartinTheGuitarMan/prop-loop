@@ -71,19 +71,19 @@ def test_pause_flag(tmp_path):
 def test_preflight_paused_wins_and_reports(repo, lockfile, tmp_path):
     flag = tmp_path / "PAUSE"
     flag.touch()
-    assert cli.preflight(repo, lockfile, flag) == 10
+    assert cli.preflight(repo, lockfile, flag, check_idle=False, check_window=False) == 10
     assert "**State:** paused" in (repo / "STATUS.md").read_text()
 
 
 def test_preflight_lock_failure_writes_report(repo, lockfile, tmp_path):
     (repo / "spec" / "r.json").write_text("tampered")
-    assert cli.preflight(repo, lockfile, tmp_path / "none") == 11
+    assert cli.preflight(repo, lockfile, tmp_path / "none", check_idle=False, check_window=False) == 11
     s = (repo / "STATUS.md").read_text()
     assert "**State:** stopped" in s and "modified: spec/r.json" in s
 
 
 def test_preflight_ok(repo, lockfile, tmp_path):
-    assert cli.preflight(repo, lockfile, tmp_path / "none") == 0
+    assert cli.preflight(repo, lockfile, tmp_path / "none", check_idle=False, check_window=False) == 0
 
 
 def test_report_format_and_copy(tmp_path):
