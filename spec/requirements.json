@@ -1,0 +1,18 @@
+{
+  "source": "BRIEF.md section 3 (frozen)",
+  "air_density_kg_m3": 1.225,
+  "requirements": {
+    "R1":  {"name": "static thrust, sea level", "op": ">=", "value": 1000, "unit": "N"},
+    "R2":  {"name": "outer diameter incl. duct", "op": "<=", "value": 2.0, "unit": "m"},
+    "R3":  {"name": "electrical input at drive input", "op": "<=", "value": 12000, "unit": "W", "then": "minimise"},
+    "R4":  {"name": "mass: rotor+duct+struts+transmission+motor", "op": "<=", "value": 60, "unit": "kg"},
+    "R5":  {"name": "resonance separation, 80-110% speed", "op": ">=", "value": 0.15, "unit": "fraction"},
+    "R6":  {"name": "strength at 125% speed, safety factor", "op": ">=", "value": 1.5, "unit": "-"},
+    "R7":  {"name": "purchasable/manufacturable, evidence per item", "op": "evidence", "value": null, "unit": "-"},
+    "R8":  {"name": "noise 10 m, worst direction, free field", "op": "<=", "value": 85, "unit": "dB(A)", "provisional": true},
+    "R9":  {"name": "tip Mach at 100% speed", "op": "<=", "value": 0.35, "unit": "-", "provisional": true},
+    "R10": {"name": "thrust at 5 m/s side wind", "op": ">=", "value": 950, "unit": "N", "provisional": true},
+    "R11": {"name": "R5 and R6 still met up to side wind", "op": "<=", "value": 8, "unit": "m/s", "provisional": true},
+    "R12": {"name": "axial length incl. duct, struts, motor", "op": "<=", "value": 1.2, "unit": "m", "provisional": true}
+  }
+}
