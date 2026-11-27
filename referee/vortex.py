@@ -2,7 +2,7 @@
 no momentum/tip-loss factors; induced velocity comes from Biot-Savart over trailing vortex filaments.
 
 Documented simplifications: wake geometry is prescribed (Kocurek-Tangler-style contraction, linear 1->2 convection
-speed ramp over the first revolution), truncated after `revs` revolutions, bound vortices of other blades ignored,
+as in the K-T descent), truncated after `revs` revolutions, bound vortices of other blades ignored,
 no compressibility. Pure Python.
 """
 from __future__ import annotations
@@ -47,11 +47,15 @@ def _segment(P, A, B, core):
     return (c[0] * f, c[1] * f, c[2] * f)
 
 
-def _wake_z(age: float, vi_over_omega: float) -> float:
-    """Axial distance below the disc at wake age `age` (rad): convection speed ramps from 1x to 2x the mean induced velocity."""
-    if age <= 2 * math.pi:
-        return vi_over_omega * (age + age * age / (4 * math.pi))
-    return vi_over_omega * (3 * math.pi + 2 * (age - 2 * math.pi))
+def _wake_z(age: float, R: float, ct: float, sigma: float, n_blades: int) -> float:
+    """Axial distance below the disc at wake age `age` (rad). Kocurek-Tangler-style prescribed tip-vortex descent
+    (no twist term): slow descent until the next blade passes (k1 = 0.25 CT/sigma), then k2 = 1.41 sqrt(CT/2) in R per rad."""
+    k1 = 0.25 * ct / max(sigma, 1e-3)
+    k2 = 1.41 * math.sqrt(max(ct, 1e-6) / 2.0)
+    a1 = 2 * math.pi / n_blades
+    if age <= a1:
+        return R * k1 * age
+    return R * (k1 * a1 + k2 * (age - a1))
 
 
 def _contraction(age: float, ct: float) -> float:
@@ -59,7 +63,7 @@ def _contraction(age: float, ct: float) -> float:
 
 
 def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: float = 20.0, wake_scale: float = 1.0,
-          outer: int = 4, ground_truth_core: float = 0.02) -> dict:
+          outer: int = 5, ground_truth_core: float = 0.02) -> dict:
     R = design["radius"]
     B = design["n_blades"]
     fam = design.get("family", "naca4412")
@@ -73,6 +77,7 @@ def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: fl
     dr = [(xb[i + 1] - xb[i]) * R for i in range(n)]
     A = math.pi * R * R
     core = ground_truth_core * R
+    sigma = B * (sum(chord) / n) / (math.pi * R)
     dage = math.radians(dage_deg)
     nseg = int(revs * 2 * math.pi / dage)
     gam = [0.0] * n
@@ -94,7 +99,7 @@ def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: fl
                     age = s * dage
                     rr = rj * _contraction(age, ct_guess) if wake_scale else rj
                     ang = psi_k - age
-                    pts.append((rr * math.cos(ang), rr * math.sin(ang), -wake_scale * _wake_z(age, vi / omega)))
+                    pts.append((rr * math.cos(ang), rr * math.sin(ang), -wake_scale * _wake_z(age, R, ct_guess, sigma, B)))
                 for s in range(nseg):
                     for i in range(n):
                         u = _segment(ctrl[i], pts[s], pts[s + 1], core)
