@@ -1,6 +1,6 @@
 # 01 Model and experiment plan (Document gate)
 
-Status: **PROPOSAL, waiting for Martin.** 2026-11-27. No model has been built or run. Builds on the approved decisions in `00-ambiguities.md` (no duct by default, duct is a search option, crosswind later, external referee check).
+Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": plan and Stage 1/2 split; validation tolerances as written; external check = open propeller code plus published data now, CFD on the finalist only; permission in principle to download reference codes and public datasets, each download still stated with filename, source and size first). **Point 5 (variable list and bounds) NOT approved yet**; draft in `spec/design-variables.draft.md`. No model has been built or run. Builds on the approved decisions in `00-ambiguities.md` (no duct by default, duct is a search option, crosswind later, external referee check).
 
 ## 1. Shape: first loops, then deeper evaluation
 - **Stage 1, first loops (cheap, coarse, no LLM):** a fast model evaluates ~10^5-10^6 designs per day on one niced core. Output: a ranked list and the binding constraint per architecture. Models are deliberately simple and flagged UNVERIFIED.
