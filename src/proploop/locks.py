@@ -16,7 +16,7 @@ from pathlib import Path
 DEFAULT_LOCKFILE = "/usr/local/etc/proploop/locks.json"
 # Everything the optimiser must not be able to change. The lock code itself is included,
 # otherwise the agent could weaken the checker instead of the data.
-LOCKED = ("spec", "referee", "src/proploop/locks.py", "src/proploop/pause.py", "BRIEF.md")
+LOCKED = ("spec", "referee", "validation", "src/proploop/locks.py", "src/proploop/pause.py", "BRIEF.md")
 SKIP_NAMES = {".DS_Store"}
 SKIP_DIRS = {"__pycache__", ".pytest_cache"}
 

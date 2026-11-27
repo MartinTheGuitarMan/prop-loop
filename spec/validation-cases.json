@@ -1,0 +1,83 @@
+{
+ "status": "pre-registered 2026-11-27 before any validation result was computed; tolerances as approved by Martin ('approve 1 to 4')",
+ "models": {
+  "optimiser": "proploop.model (BEMT + analytic beam)",
+  "referee": "referee (prescribed-wake lifting line + beam FE + XFOIL polars)"
+ },
+ "V1_momentum": {
+  "tolerance": 1e-06,
+  "ideal_power_T1000_D2_W": 11398.350868612362,
+  "duct_ratio": "1/sqrt(2)",
+  "fm_max": 1.0,
+  "random_designs": 60,
+  "seed": 20261127
+ },
+ "V2_cantilever": {
+  "tolerance_rel": 0.005,
+  "southwell_K_ref": 1.1932,
+  "southwell_omega_ratio": 0.1,
+  "note": "K reference is the standard value for a uniform flapping cantilever with no hinge offset (Rayleigh with the exact mode shape gives 1.19334; I could not cite a page, so this is also an independent cross-check, not a published-table pass)"
+ },
+ "V3_uiuc_static": {
+  "tolerance_rel": 0.1,
+  "metric": "median over scored props of the mean |relative error| over the 3 chosen points, for CT and CP separately",
+  "p90_reported": true,
+  "scored": "9 <= D < 14 in",
+  "heldout": "D >= 14 in",
+  "not_scored": "D < 9 in (Re too low for the polars; reported only)",
+  "points_per_prop": "lowest, median, highest rpm of the first static file",
+  "blades": 2,
+  "airfoil_assumed": "naca4412 (largest uncertainty: real sections unknown)",
+  "ct_def": "T/(rho n^2 D^4)",
+  "cp_def": "P/(rho n^3 D^5)",
+  "rho": 1.225,
+  "heldout_read": "once per model version"
+ },
+ "V4_caradonna_tung": {
+  "tolerance_rel": 0.1,
+  "metric": "CT = T/(rho pi R^2 (Omega R)^2), thrust only (power not in the paper's text)",
+  "geometry": {
+   "R_m": 1.143,
+   "n_blades": 2,
+   "chord_over_R": "1/6 (aspect ratio 6)",
+   "twist": 0,
+   "airfoil": "naca0012",
+   "root_cutout_over_R": 0.1,
+   "note": "R from the tip Mach in the paper (0.439 at 1250 rpm); cutout is an ASSUMPTION"
+  },
+  "valid_up_to_tip_mach": 0.62,
+  "open": [
+   {
+    "collective_deg": 8,
+    "rpm": 1250,
+    "ct": 0.00459
+   },
+   {
+    "collective_deg": 8,
+    "rpm": 1750,
+    "ct": 0.00455
+   }
+  ],
+  "heldout": [
+   {
+    "collective_deg": 12,
+    "rpm": 1250,
+    "ct": 0.00796
+   },
+   {
+    "collective_deg": 12,
+    "rpm": 1750,
+    "ct": 0.00807
+   }
+  ],
+  "excluded": "5 deg (value only in a computed-results figure); rpm >= 2250 (tip Mach > 0.62, no compressibility in either model)"
+ },
+ "V5_ducted": {
+  "status": "deferred: duct is off in the first loops (Martin, 2026-11-27); data kept in docs/duct-references.md",
+  "tolerance_rel": 0.15
+ },
+ "V6_atlas": {
+  "status": "not run: rough sanity only, no data in hand"
+ },
+ "planted_errors": "tests/test_validation.py: models with a planted error must fail at least one case"
+}
