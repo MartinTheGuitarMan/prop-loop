@@ -8,7 +8,7 @@ Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": pl
 - Stage 1 never self-promotes: survivors are chosen by the referee's score, not the optimiser's.
 
 ## 2. Architectures
-**Baseline: open rotor, no duct.** Duct is a switch (on/off, length, inlet lip, diffuser ratio), counted inside the 2.0 m and 1.2 m (R2, R12). Contra-rotating and multi-rotor are added as architecture flags after the baseline passes validation. Hand estimate to be tested, not a result: open rotor at 2 m needs ~11.4 kW ideal, so with real blade efficiency (FM 0.75-0.85), motor and inverter it lands near 15-17 kW electrical, i.e. R3 binds. A duct might close this, which is the question for the loop.
+**First loops: open rotor only, duct fixed OFF** (Martin, 2026-11-27: "duct off at first. We go with evidence. If indicators suggests it we test it"). The duct switch exists in the design record but is held at 0 and the duct dimensions are not search variables. A duct is turned on only through the duct trigger in section 9, with Martin's yes. When on it is counted inside the 2.0 m and 1.2 m (R2, R12). Contra-rotating and multi-rotor are added as architecture flags after the baseline passes validation. Hand estimate to be tested, not a result: open rotor at 2 m needs ~11.4 kW ideal, so with real blade efficiency (FM 0.75-0.85), motor and inverter it lands near 15-17 kW electrical, i.e. R3 binds. Whether a duct would close this is answered by evidence from the open-rotor loops (section 9), not assumed.
 
 ## 3. Models
 | Part | Stage 1 (optimiser) | Stage 2 / referee |
@@ -19,7 +19,7 @@ Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": pl
 | Noise | empirical rotor model (Gutin-type loading and thickness tones plus broadband estimate) | second empirical model; uncertainty +/-5 dB reported, never "verified" |
 | Robustness | none | Monte Carlo on drag, tip clearance, efficiencies, material properties; crosswind as inflow angle and speed |
 
-Design variables (to be listed with bounds in `spec/` once approved): diameter, hub ratio, blade count, chord and twist (few control points each), airfoil, rpm, drive (direct or gear ratio), motor choice from the catalogue list, material, duct switch and its dimensions.
+Design variables (draft with bounds in `spec/design-variables.draft.md`): diameter, hub ratio, blade count, chord and twist (few control points each), airfoil, rpm, drive (direct or gear ratio), motor choice from the catalogue list, material, struts. The duct switch is fixed at 0 and the duct dimensions are not variables in the first loops.
 
 Search: random/Latin-hypercube start, then an evolutionary or CMA-ES style optimiser in Python; checkpoint after every batch; every design goes in the SQLite log; designs on a bound or outside a validated range are flagged.
 
@@ -55,3 +55,17 @@ Stage 1: seconds per day per core, nice, only when `proploop preflight` says idl
 4. The external-check choice (section 6). Recommendation: options 1 and 2 now.
 5. Permission to download the reference codes and public datasets (named files and sizes before each download).
 Separately, after approval of 1-5: `02-referee-design.md` for your review before the referee is used.
+
+## 9. Duct trigger (pre-registered 2026-11-27, before any result exists)
+Rule: **a duct test is proposed only if indicator T1 is true and at least one of T3, T4 is true, and precondition P holds.** T2 is context. Every threshold below was fixed here, before any model run; I may not change it after seeing results, only propose a revision at a gate.
+
+| ID | Indicator | Threshold | Measured by |
+|---|---|---|---|
+| T1 | Best open-rotor design that meets R2, R4, R5, R6, R9, R12 still needs more than 12 kW electrical at 1,000 N after the plateau rule (< 1% improvement over 5 run days), with margin | referee power > 12.6 kW (12 kW + 5%) | referee; cross-checked with QPROP, difference < 15% |
+| T2 | Momentum ceiling: required overall efficiency of an open 2.0 m rotor, ideal power / 12 kW (ideal power from momentum theory, no model run) | > 0.90. Already true on paper: 11.4 / 12 = 0.95 | analytic momentum theory (checked by the validation case) |
+| T3 | Tip-speed limit binds: share of the top 10% designs by power that sit at tip Mach >= 0.33 (R9 is 0.35) | >= 50% | optimiser log, confirmed by referee on the top 10 |
+| T4 | Noise binds: share of the top 10% designs by power with predicted noise above the R8 limit | predicted > 85 dB(A) in >= 50% (the +/-5 dB uncertainty is reported, not subtracted) | both noise formulations; both must agree |
+| P | Mass room for a duct: best open design's R4 mass | <= 52 kg (60 kg minus about 8 kg for a CFRP duct of ~1 m radius and ~0.4 m length, my rough estimate) | mass model, catalogue masses |
+
+Gate: when the rule is met I write `proposals/03-duct-test.md` (duct variables and bounds, validation on the ducted-fan data to 15%, compute cost). **No duct run happens without Martin's yes.** If the trigger never fires, the final report states the open-rotor result and "duct not tested because T1 was not met".
+Duct data and references are kept for that moment in `docs/duct-references.md`.

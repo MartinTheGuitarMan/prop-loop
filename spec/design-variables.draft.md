@@ -16,12 +16,9 @@
 | `blade_material` | choice | CFRP unidirectional, GFRP, aluminium 7075 | Plausible manufacturing (R7). Knock-downs proposed at their own gate. |
 | `drive` | choice | direct, or gear ratio 1.5 .. 6 | Direct drive default. Gearbox mass and efficiency come from catalogue data (gap in `docs/sources.md`). |
 | `motor_id` | choice | catalogue list (EMRAX 208/228/268/348 first) | R7 evidence per item; mass from datasheets. |
-| `duct_on` | 0/1 | 0 or 1 | Decision A2: the search decides. |
-| `duct_length_ratio` | L/D | 0.10 .. 0.50 | R12 caps total axial length at 1.2 m. |
-| `duct_diffuser_angle` | deg half-angle | 0 .. 10 | Above about 10 degrees the flow separates; the model is not valid there. |
-| `duct_lip_radius_ratio` | r/L | 0.05 .. 0.30 | Inlet lip drives suction thrust. |
-| `duct_wall_thickness` | mm | 1.5 .. 6 | Mass versus stiffness. |
-| `tip_gap` | % of R | 0.3 .. 1.0 (3-10 mm at 1 m radius) | Realistic clearance for a 2 m rotor; section 4 robustness varies it. |
+| `duct_on` | 0/1 | **fixed 0 in the first loops** | Martin 2026-11-27: duct off at first; turned on only through the duct trigger (plan section 9) with his yes. |
+| `duct_*` (length, diffuser angle, lip radius, wall thickness) | - | **not variables in the first loops** | Kept for later: L/D 0.10-0.50, diffuser half-angle 0-10 deg, lip r/L 0.05-0.30, wall 1.5-6 mm. Become variables only after the duct trigger and Martin's yes. |
+| `tip_gap` | % of R | 0.3 .. 1.0 (3-10 mm at 1 m radius) | Only meaningful with a duct: unused in the first loops (no duct), kept for later. |
 | `n_struts` | int | 2 .. 6 | Strut passing is an R5 excitation. |
 | `strut_chord`, `strut_thickness` | m | 0.02 .. 0.12, 0.005 .. 0.03 | Mass and wake blockage. |
 | `contra_rotating` | 0/1 | **off in the first loops** | Added after the baseline passes validation (plan section 2). |

@@ -5,6 +5,7 @@ Status: **APPROVED by Martin, 2026-11-27** (relayed by the Hub session; his deci
 ## Approved decisions (2026-11-27)
 - **A1, A3, A4, A5, A6, A7, A8, A9, A11, A12: yes**, defaults as written. A8 addition: electronics are negligible weight and stay out of R4.
 - **A2 CHANGED: assume NO duct.** The loop must find out whether a duct helps. The duct is an architecture option the search can switch on, not an assumption; R2's 2.0 m also covers an optional duct. The "~1.8 m disc, likely infeasible" reasoning in item 2 applies only if the duct is switched on.
+- **A2 refined (Martin, 2026-11-27): "duct off at first. We go with evidence. If indicators suggests it we test it".** First loops are open rotor only, duct fixed off, duct dimensions not search variables. The duct is tested only when the pre-registered trigger in `01-model-plan.md` section 9 is met and Martin says yes.
 - **A4 addition:** crosswind variation (speed and direction) is modelled later, in the robustness stage, not in the first loops.
 - **A10 yes, but CHECK WITH MARTIN:** he sees the referee design before it is used. In addition (C5) he wants an **external check** of the referee by something outside this agent; options are listed in `01-model-plan.md`.
 - **A13 go:** the 08:00-16:00 window is a ceiling; run only when `proploop preflight` says idle.
