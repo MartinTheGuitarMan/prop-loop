@@ -10,4 +10,4 @@ Already downloaded (see `docs/sources-manifest.md`, hashes there), files under `
 
 Other UMD DRUM items seen in the search, not downloaded (would need a fresh yes): "Experimental Investigation of Shrouded Rotor Micro Air Vehicle in Hover and in Edgewise Gusts" (handle 1903/12351), "Design and Performance of a Ducted Coaxial Rotor in Hover and Forward Flight" (1903/11300).
 
-Theory to apply when the time comes: ideal duct power = ideal open power / sqrt(2) at equal exit area (a diffuser enlarges the exit area and improves this further, at the cost of length and separation risk); with the duct counted inside 2.0 m the rotor disc is smaller than 2 m, so the real gain is smaller than the ideal 29%. Duct variables and bounds are parked in `spec/design-variables.draft.md`.
+Theory to apply when the time comes: ideal duct power = ideal open power / sqrt(2) at equal exit area (a diffuser enlarges the exit area and improves this further, at the cost of length and separation risk); with the duct counted inside 2.0 m the rotor disc is smaller than 2 m, so the real gain is smaller than the ideal 29%. Duct variables and bounds are parked in `spec/design-variables.md`.

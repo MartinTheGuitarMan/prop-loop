@@ -1,6 +1,6 @@
 # 01 Model and experiment plan (Document gate)
 
-Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": plan and Stage 1/2 split; validation tolerances as written; external check = open propeller code plus published data now, CFD on the finalist only; permission in principle to download reference codes and public datasets, each download still stated with filename, source and size first). **Point 5 (variable list and bounds) NOT approved yet**; draft in `spec/design-variables.draft.md`. No model has been built or run. Builds on the approved decisions in `00-ambiguities.md` (no duct by default, duct is a search option, crosswind later, external referee check).
+Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": plan and Stage 1/2 split; validation tolerances as written; external check = open propeller code plus published data now, CFD on the finalist only; permission in principle to download reference codes and public datasets, each download still stated with filename, source and size first). **Point 5 (variable list and bounds) NOT approved yet**; draft in `spec/design-variables.md`. No model has been built or run. Builds on the approved decisions in `00-ambiguities.md` (no duct by default, duct is a search option, crosswind later, external referee check).
 
 ## 1. Shape: first loops, then deeper evaluation
 - **Stage 1, first loops (cheap, coarse, no LLM):** a fast model evaluates ~10^5-10^6 designs per day on one niced core. Output: a ranked list and the binding constraint per architecture. Models are deliberately simple and flagged UNVERIFIED.
@@ -19,7 +19,7 @@ Status: **points 1-4 APPROVED by Martin, 2026-11-27** ("Yes, approve 1 to 4": pl
 | Noise | empirical rotor model (Gutin-type loading and thickness tones plus broadband estimate) | second empirical model; uncertainty +/-5 dB reported, never "verified" |
 | Robustness | none | Monte Carlo on drag, tip clearance, efficiencies, material properties; crosswind as inflow angle and speed |
 
-Design variables (draft with bounds in `spec/design-variables.draft.md`): diameter, hub ratio, blade count, chord and twist (few control points each), airfoil, rpm, drive (direct or gear ratio), motor choice from the catalogue list, material, struts. The duct switch is fixed at 0 and the duct dimensions are not variables in the first loops.
+Design variables (draft with bounds in `spec/design-variables.md`): diameter, hub ratio, blade count, chord and twist (few control points each), airfoil, rpm, drive (direct or gear ratio), motor choice from the catalogue list, material, struts. The duct switch is fixed at 0 and the duct dimensions are not variables in the first loops.
 
 Search: random/Latin-hypercube start, then an evolutionary or CMA-ES style optimiser in Python; checkpoint after every batch; every design goes in the SQLite log; designs on a bound or outside a validated range are flagged.
 

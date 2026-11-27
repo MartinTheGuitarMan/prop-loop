@@ -3,7 +3,7 @@
 Frozen requirements, approved design variables, validation case definitions and approvals. Read-only to the agent and optimiser; hashes are kept outside the repo (`docs/hash-lock.md`).
 
 - `requirements.json`: BRIEF section 3, transcribed.
-- `design-variables.draft.md`: approved variables and bounds (Martin, 2026-11-27: "design variables ok. We adjust after learning.").
+- `design-variables.md`: approved variables and bounds (Martin, 2026-11-27: "design variables ok. We adjust after learning.").
 - `validation-cases.json`: validation cases, tolerances, the held-out split (pre-registered before any result).
 - `approvals.json`: Martin's sign-offs, with his words.
 
