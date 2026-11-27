@@ -161,3 +161,10 @@ def test_status_json_failed_and_empty(tmp_path):
     report.write(report.Report(state="stopped", failed="boom"), tmp_path)
     j = json.loads((tmp_path / "status.json").read_text())
     assert j["blockers"][0] == "RUN FAILED: boom" and j["best_design"] is None and j["last_run_date"] is None
+
+
+def test_logdb_accepts_external_evaluator(tmp_path):
+    con = logdb.connect(tmp_path / "d.sqlite")
+    run = logdb.start_run(con, "validation", "v", True)
+    d = logdb.add_design(con, run, "open", {})
+    logdb.add_evaluation(con, d, "external", "qprop-1.22", power_w=1.0)

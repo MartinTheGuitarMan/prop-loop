@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS designs (
 CREATE TABLE IF NOT EXISTS evaluations (
   id INTEGER PRIMARY KEY,
   design_id INTEGER NOT NULL REFERENCES designs(id),
-  evaluator TEXT NOT NULL CHECK (evaluator IN ('optimiser','referee')),
+  evaluator TEXT NOT NULL CHECK (evaluator IN ('optimiser','referee','external')),
   evaluator_version TEXT NOT NULL,
   electrical_power_w REAL,
   thrust_n REAL,
