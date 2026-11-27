@@ -1,4 +1,6 @@
-# Design variables and bounds: DRAFT for Martin (not approved, not locked)
+# Design variables and bounds: APPROVED 2026-11-27 ("design variables ok. We adjust after learning.")
+
+Status: approved by Martin; the file name keeps `.draft` until `design-variables.json` replaces it at the lock. Bounds may change later only by the rule in `spec/README.md`.
 
 2026-11-27. Plan point 5. When approved, this becomes `spec/design-variables.json` and Martin re-runs the lock install. A design on a bound is flagged in the log, never silently accepted.
 

@@ -1,6 +1,6 @@
 # 02 Referee design (for Martin's review before any use)
 
-Status: **PROPOSAL, 2026-11-27.** You asked to see this before the referee is used. Nothing here is built. Depends on plan `01-model-plan.md` (approved points 1-4).
+Status: **APPROVED by Martin, 2026-11-27** ("Referee ok"). Original proposal follows; you asked to see this before the referee is used. Nothing here is built. Depends on plan `01-model-plan.md` (approved points 1-4).
 
 ## 1. What the referee is
 The referee is the only thing that decides whether a design meets R1-R12 and what its power is (brief section 4). The optimiser has its own fast model and never sees the referee's code or the held-out data. Their gap is the trust metric; above 15% the optimising stops.

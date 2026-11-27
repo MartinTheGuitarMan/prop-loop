@@ -1,0 +1,22 @@
+{
+ "approved": {
+  "plan_points_1_to_4": {
+   "date": "2026-11-27",
+   "martin": "Yes, approve 1 to 4"
+  },
+  "duct": {
+   "date": "2026-11-27",
+   "martin": "1. duct off at first. We go with evidence. If indicators suggests it we test it"
+  },
+  "design_variables": {
+   "date": "2026-11-27",
+   "martin": "design variables ok. We adjust after learning."
+  },
+  "referee_design": {
+   "date": "2026-11-27",
+   "martin": "Referee ok"
+  }
+ },
+ "referee_design_approved": true,
+ "relayed_by": "Hub session"
+}
