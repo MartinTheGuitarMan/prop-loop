@@ -23,6 +23,7 @@ class BestDesign:
     architecture: str | None = None
     design_id: int | None = None
     verification: str = "UNVERIFIED"
+    scope: str = "full"             # "aero_only" while only aerodynamics is modelled (additive field)
 
 
 @dataclass

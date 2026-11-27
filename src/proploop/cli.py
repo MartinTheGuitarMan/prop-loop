@@ -64,6 +64,9 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--state", choices=report.STATES, required=True)
     rp.add_argument("--progress", default="Nothing happened this run.")
     rp.add_argument("--failed", default=None)
+    lp = sub.add_parser("loop", help="first loop (proposals/05): runs ONLY if pause flag, window, lock and idle gates all hold")
+    lp.add_argument("--max-batches", type=int, default=12)
+    lp.add_argument("--max-minutes", type=float, default=60.0)
     db = sub.add_parser("initdb", help="create the SQLite design log")
     db.add_argument("path", type=Path, nargs="?", default=ROOT / "data" / "designs.sqlite")
     a = ap.parse_args(argv)
@@ -73,6 +76,22 @@ def main(argv: list[str] | None = None) -> int:
         target = a.to or locks.lockfile_path()
         files = locks.write_lockfile(ROOT, target)
         print(f"locked {len(files)} files -> {target}")
+        return 0
+    if a.cmd == "loop":
+        rc = preflight()
+        if rc != 0:
+            print(f"gates not met (preflight exit {rc}); loop not started")
+            return rc
+        import datetime as dt
+        from .loop import runner, summary
+        db_path = ROOT / "data" / "designs.sqlite"
+        db_path.parent.mkdir(exist_ok=True)
+        res = runner.run(ROOT, db_path, ROOT / "data" / "loop" / "checkpoint.json", max_batches=a.max_batches, max_minutes=a.max_minutes)
+        con = logdb.connect(db_path)
+        today = dt.date.today()
+        print(summary.write_loop_report(con, ROOT, today, res))
+        summary.write_daily(con, ROOT, today, res)
+        print(res.status, res.reason)
         return 0
     if a.cmd == "report":
         print(report.write(report.Report(state=a.state, progress=a.progress, failed=a.failed), ROOT))

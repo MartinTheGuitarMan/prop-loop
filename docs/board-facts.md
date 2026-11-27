@@ -18,6 +18,7 @@ Written by the report generator (`proploop.report.write`) next to `STATUS.md` in
 | `best_design.architecture` | string or null | open, duct, contra, multi, tip-drive, other |
 | `best_design.design_id` | int or null | row in the SQLite design log |
 | `best_design.verification` | string | `"UNVERIFIED"` until CFD/FEA exist |
+| `best_design.scope` | string | `"full"` or `"aero_only"` (added 2026-11-27, additive): `aero_only` means only aerodynamics was evaluated (R1, R2, R3, R9), so the design is never a verified feasible one |
 | `blockers` | list of strings | what is stuck (a failed run is listed first as `RUN FAILED: ...`) |
 | `needs_martin` | list of strings (max 5) | decisions, each with a recommendation |
 | `next_plan` | string | next run's plan |
