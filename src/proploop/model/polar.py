@@ -7,6 +7,10 @@ MU = 1.789e-5
 RHO = 1.225
 
 # Section families: zero-lift angle (deg), max lift, minimum drag at Re=1e6.
+# Calibration constants (proposals/03): lift-slope factor on 2*pi and drag scale. Fitted on OPEN data only.
+KS = 0.75   # fitted on open data, proposals/03 (was 0.95)
+KD = 2.56   # fitted on open data, proposals/03 (was 1.0)
+
 FAMILIES = {
     "naca4412": {"alpha0": -4.0, "clmax": 1.55, "cd0": 0.0085},
     "naca0012": {"alpha0": 0.0, "clmax": 1.30, "cd0": 0.0080},
@@ -16,7 +20,7 @@ FAMILIES = {
 def cl_cd(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float, float]:
     f = FAMILIES[family]
     a = math.radians(alpha_deg - f["alpha0"])
-    slope = 2.0 * math.pi * 0.95  # a bit below thin-airfoil 2*pi
+    slope = 2.0 * math.pi * KS
     cl_lin = slope * a
     clmax = f["clmax"]
     # smooth saturation to +-clmax, then a flat-plate-like fall for deep stall
@@ -29,4 +33,4 @@ def cl_cd(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float,
     cd = cd0 + 0.0075 * (cl_lin / 6.0 if abs(cl_lin) < 6 else 1) ** 2 * 0 + 0.012 * (cl / clmax) ** 4
     if ad > 12.0:
         cd += 1.1 * math.sin(math.radians(min(ad, 90.0))) ** 2 * min(1.0, (ad - 12.0) / 10.0)
-    return cl, cd
+    return cl, cd * KD
