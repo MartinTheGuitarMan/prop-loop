@@ -140,3 +140,24 @@ def test_real_repo_requirements_present():
     from pathlib import Path
     req = json.loads((Path(cli.ROOT) / "spec" / "requirements.json").read_text())["requirements"]
     assert set(req) == {f"R{i}" for i in range(1, 13)}
+
+
+def test_status_json_fields_and_carry_over(tmp_path):
+    keys = {"schema_version", "project", "report_date", "generated_at", "state", "last_run_date", "progress",
+            "best_design", "blockers", "needs_martin", "next_plan", "failed"}
+    best = report.BestDesign("closest_infeasible", 14200.0, "R3", architecture="open")
+    report.write(report.Report(state="running", ran=True, best_design=best, date=dt.date(2026, 12, 1),
+                               blockers=["b"], needs_martin=["n"]), tmp_path)
+    j = json.loads((tmp_path / "status.json").read_text())
+    assert set(j) == keys and j["last_run_date"] == "2026-12-01"
+    assert j["best_design"]["binding_requirement"] == "R3" and j["best_design"]["verification"] == "UNVERIFIED"
+    # a later paused report keeps the last run and best design
+    report.write(report.Report(state="paused", date=dt.date(2026, 12, 2)), tmp_path)
+    j = json.loads((tmp_path / "status.json").read_text())
+    assert j["state"] == "paused" and j["last_run_date"] == "2026-12-01" and j["best_design"]["power_w_at_1000n"] == 14200.0
+
+
+def test_status_json_failed_and_empty(tmp_path):
+    report.write(report.Report(state="stopped", failed="boom"), tmp_path)
+    j = json.loads((tmp_path / "status.json").read_text())
+    assert j["blockers"][0] == "RUN FAILED: boom" and j["best_design"] is None and j["last_run_date"] is None
