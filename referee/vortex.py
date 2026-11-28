@@ -1,4 +1,5 @@
-"""Referee aerodynamics: lifting-line with a prescribed free helical wake (hover). Independent of the optimiser's BEMT:
+"""STAGED v2 (proposals/04): inboard filaments descend at twice the local disc induced velocity after the next blade passes.
+Referee aerodynamics: lifting-line with a prescribed free helical wake (hover). Independent of the optimiser's BEMT:
 no momentum/tip-loss factors; induced velocity comes from Biot-Savart over trailing vortex filaments.
 
 Documented simplifications: wake geometry is prescribed (Kocurek-Tangler-style contraction, linear 1->2 convection
@@ -9,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from . import polars
+from referee import polars
 
 RHO = polars.RHO
 MU = polars.MU
@@ -47,15 +48,18 @@ def _segment(P, A, B, core):
     return (c[0] * f, c[1] * f, c[2] * f)
 
 
-def _wake_z(age: float, R: float, ct: float, sigma: float, n_blades: int) -> float:
-    """Axial distance below the disc at wake age `age` (rad). Kocurek-Tangler-style prescribed tip-vortex descent
-    (no twist term): slow descent until the next blade passes (k1 = 0.25 CT/sigma), then k2 = 1.41 sqrt(CT/2) in R per rad."""
+def _wake_z(age: float, R: float, ct: float, sigma: float, n_blades: int, omega: float, w_local: float | None) -> float:
+    """Axial distance below the disc at wake age `age` (rad).
+    Tip filament (w_local None): Kocurek-Tangler-style k1 then k2 = 1.41 sqrt(CT/2).
+    Inboard filament: same slow near wake k1 until the next blade passes, then 2 x local disc induced velocity (Rankine-Froude doubling)."""
     k1 = 0.25 * ct / max(sigma, 1e-3)
-    k2 = 1.41 * math.sqrt(max(ct, 1e-6) / 2.0)
     a1 = 2 * math.pi / n_blades
     if age <= a1:
         return R * k1 * age
-    return R * (k1 * a1 + k2 * (age - a1))
+    if w_local is None:
+        k2 = 1.41 * math.sqrt(max(ct, 1e-6) / 2.0)
+        return R * (k1 * a1 + k2 * (age - a1))
+    return R * k1 * a1 + (2.0 * w_local / omega) * (age - a1)
 
 
 def _contraction(age: float, ct: float) -> float:
@@ -85,6 +89,7 @@ def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: fl
     ct_guess = 0.004
     vi = math.sqrt(max(ct_guess, 1e-6) / 2) * omega * R
     converged = False
+    wloc = [vi] * (n + 1)
     for _ in range(outer):
         # influence of unit-strength filament j (all blades) on control point i
         infl = [[None] * (n + 1) for _ in range(n)]
@@ -99,7 +104,7 @@ def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: fl
                     age = s * dage
                     rr = rj * _contraction(age, ct_guess) if wake_scale else rj
                     ang = psi_k - age
-                    pts.append((rr * math.cos(ang), rr * math.sin(ang), -wake_scale * _wake_z(age, R, ct_guess, sigma, B)))
+                    pts.append((rr * math.cos(ang), rr * math.sin(ang), -wake_scale * _wake_z(age, R, ct_guess, sigma, B, omega, None if j == n else wloc[j])))
                 for s in range(nseg):
                     for i in range(n):
                         u = _segment(ctrl[i], pts[s], pts[s + 1], core)
@@ -142,6 +147,11 @@ def hover(design: dict, rpm: float, n: int = 14, revs: float = 4.0, dage_deg: fl
             T += q * (cl * math.cos(phi) - cd * math.sin(phi))
             Q += q * (cl * math.sin(phi) + cd * math.cos(phi)) * ctrl[i][0]
         P = Q * omega
+        wz_c = []
+        for i in range(n):
+            uz = sum(s_j[j] * infl[i][j][2] for j in range(n + 1))
+            wz_c.append(max(-uz, 0.2 * vi))
+        wloc = [wz_c[0]] + [0.5 * (wz_c[j - 1] + wz_c[j]) for j in range(1, n)] + [wz_c[-1]]
         ct_guess = max(T, 1e-3) / (RHO * A * (omega * R) ** 2)
         vi = math.sqrt(max(T, 1e-3) / (2 * RHO * A))
     ideal = max(T, 1e-9) ** 1.5 / math.sqrt(2 * RHO * A)
