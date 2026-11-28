@@ -41,3 +41,6 @@ See `docs/duct-validation-d1b.md`. No blade geometry for the Abrego fan, Pereira
 
 ## Result of D2 and D3 (2026-11-28): the 85% rule is met
 Duct 11.4 kW against open 16.3 kW (ratio 0.70; seeds 2 and 3: 0.72 and 0.66), unjudged ranking under the 0.81 cap. The duct is under 12 kW only if its real figure of merit is at least about 0.77. See `docs/duct-d3-result.md`. D4 and the referee question wait for Martin.
+
+## Result of D4 (2026-11-28)
+Mass about 50 kg (limit 60) and length 0.8 m (limit 1.2) for the best ducted design: precondition P passes. But the motor does not fit in that design's hub; with the hub made big enough the duct needs 11.5 to 11.7 kW, under 12 kW only if its real figure of merit is at least about 0.78. See `docs/duct-d4-result.md`.
