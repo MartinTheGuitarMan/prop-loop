@@ -24,3 +24,19 @@ TLDR: I read the measured hover curves from the Abrego and Bulaga figures, and t
 1. **Accept the limit and go on to D2 and D3 as a ranking only.** The D3 rule (duct at most 85% of the open rotor's power, same model, labelled "unjudged ranking", not a feasibility claim) was written for exactly this: it needs the duct model to be plausible, not accurate. Cost: the result is only as good as an unvalidated duct model.
 2. **Stop the duct line here.** Report: the evidence supports a duct on paper (ideal power 29% lower), cannot be tested with the open data, and the first loop's open rotor cannot meet 12 kW at any real efficiency.
 3. **Get better data first.** A ducted rotor with published blade geometry and measured hover thrust and power at 0.3 to 2 m scale. Needs a search and new downloads, each with his yes (the two UMD items already named in `docs/duct-references.md` are micro-scale, so probably not enough).
+
+## Addendum 2026-11-28 (evening): more data found and downloaded, with Martin's yes ("Hunt for more data", "Yes, download both")
+Two NASA reports, rows 13a and 13b in `docs/sources-manifest.md`. Text layers read with a macOS built-in tool; figures not yet read.
+
+| | NASA TN D-3122 (Mort 1965), `19660002851.pdf` | NASA TN D-4142 (Gamse and Mort 1967), `19670025554.pdf` |
+|---|---|---|
+| Fan | 4 ft (1.22 m), 7 stators, inlet guide vanes, fixed pitch, tip clearance about 0.5% | **7 ft (2.13 m)**, 3 blades, X-22A duct, tip clearance 0.4 in (0.47% D) |
+| Duct | inside diameter 4 ft, exit diameter 4 ft 6.3 in (sigma about 1.27 on diameters), chord 2 ft 9 in, exit area 14.9 ft2 | inside diameter about 84.8 in, exit diameter 93.3 in, net exit/propeller area about 1.165, chord 49 in |
+| Blade geometry | **plan-form curves in a figure** (chord distribution; section data to be read) | only **total activity factor 504 and design CL 0.43** in text; no chord/twist table |
+| Hover data | CT and CP versus advance ratio and blade angle (figures 4 and 5), FM about 78% for blade angles 11 to 20 deg | CT and CP versus J and blade angle (figure 4), **FM up to 81%**, propulsive efficiency 74% |
+| Figure of merit basis | stated on exit area (net exit area in D-4142) | net exit area |
+
+What this changes:
+- **A usable check exists in principle**: D-3122 has geometry (in figures) and hover curves at 1.22 m, near the scale of interest, and D-4142 has the same at 2.13 m but with thin blade geometry (only activity factor and design lift coefficient), so it supports a figure-of-merit and duct-split check, not a blade-element one.
+- **The Abrego gap may be explained**: both NASA reports base the figure of merit on the exit area. The Abrego formula is garbled in the text, but if it uses exit area too, my 62% (disc basis) becomes about 58 to 59% for sigma 1.10 to 1.16, within reading error of the stated 50 to 55%. Plausible, **not confirmed**.
+- Still to do (needs a go): read the blade plan-form and hover curves from the figures with a stated error, build the 4 ft fan in the blade-element model, and compare thrust and power to the 15% criterion.
