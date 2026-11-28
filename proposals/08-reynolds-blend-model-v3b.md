@@ -38,3 +38,17 @@ A small code change and a validation run: about 4 minutes on one niced core on t
 
 ## Decision for Martin
 Approve this as written (recommended). After approval nothing else needs you: no lock re-run.
+
+## Result (2026-11-28, 19:5x, run at Martin's word outside the window: "Run it now"): FAILED on the open data, held-out not read
+Run with `scripts/run_validation_v3b.py`, fingerprint `0735eceec6dcaa9d`, about 1 minute on one niced core. Version 2 reference: fingerprint `2c7d61c7141d2bc7`.
+
+| Measure (open set, optimiser) | Version 2 | Version 3b (blend) | Pass? |
+|---|---|---|---|
+| V3 thrust median error / bias | 15.6% / -14.8% | 15.6% / -14.8% (identical) | fail both (as v2) |
+| V3 power median error / bias | 9.7% / -2.5% | 9.7% / -2.5% (identical) | pass both |
+| V4 Caradonna-Tung 8 deg thrust error | +8.7%, +9.7% | +24.3%, +25.5% | v2 pass, **3b fail** |
+| V1 momentum | pass | pass | |
+
+Reading: as designed, the blend changes nothing on the 9 to 11 in props (all below Re 1e5). It changes the Caradonna-Tung rotor (chord Re near 1e6), where it returns to the original constants and thrust is over-predicted by 24 to 25%, against 9 to 10% for version 2. Criterion 1 says the blend must keep the version 2 pass on V4, so it fails. Per criterion 6, held-out was **not** read and this line stops; no other transition shape is tried.
+
+What this does and does not show: the evidence at high Re is mixed (Caradonna-Tung wants the version 2 constants, the large UIUC props under-predict thrust under them), so a single Reynolds-only fix does not reconcile them. That is a result, not a conclusion about the cause. Version 2 stays the loop's model; `"blend"` stays in the code, off.
