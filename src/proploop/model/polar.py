@@ -17,7 +17,28 @@ FAMILIES = {
 }
 
 
+# Model version 3 (proposals/06, Step A): section data from the XFOIL tables the referee already uses (Re-dependent,
+# no fitted constants). The version-2 parametric polar stays below for the record and the calibration script.
+SOURCE = "param"   # "param" (version 2: KS, KD above, the loop default) or "xfoil" (version 3 trial, FAILED, proposals/06)
+
+
+def _xfoil_cl_cd(alpha_deg: float, re: float, family: str) -> tuple[float, float]:
+    import sys
+    from pathlib import Path
+    root = str(Path(__file__).resolve().parents[3])
+    if root not in sys.path:
+        sys.path.insert(0, root)      # `referee/` lives at the repo root; read only, never edited from here
+    from referee import polars
+    return polars.cl_cd(alpha_deg, re, family)
+
+
 def cl_cd(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float, float]:
+    if SOURCE == "xfoil":
+        return _xfoil_cl_cd(alpha_deg, re, family)
+    return cl_cd_param(alpha_deg, re, family)
+
+
+def cl_cd_param(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float, float]:
     f = FAMILIES[family]
     a = math.radians(alpha_deg - f["alpha0"])
     slope = 2.0 * math.pi * KS
