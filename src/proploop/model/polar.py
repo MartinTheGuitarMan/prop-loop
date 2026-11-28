@@ -19,7 +19,21 @@ FAMILIES = {
 
 # Model version 3 (proposals/06, Step A): section data from the XFOIL tables the referee already uses (Re-dependent,
 # no fitted constants). The version-2 parametric polar stays below for the record and the calibration script.
-SOURCE = "param"   # "param" (version 2: KS, KD above, the loop default) or "xfoil" (version 3 trial, FAILED, proposals/06)
+SOURCE = "param"   # "param" (version 2: KS, KD above, the loop default), "xfoil" (version 3 trial, FAILED, proposals/06)
+#                    or "blend" (version 3b, proposals/08: KS and KD fade with Reynolds number, no new fitted constant)
+
+# Version 3b (proposals/08), fixed before any run: at or below RE_LO the version-2 constants, at or above RE_HI the original
+# pre-calibration constants, linear in log10(Re) in between. Never tuned after seeing results.
+RE_LO, RE_HI = 1e5, 1e6
+KS_HI, KD_HI = 0.95, 1.0
+
+
+def ks_kd(re: float) -> tuple[float, float]:
+    if SOURCE != "blend":
+        return KS, KD
+    t = (math.log10(max(re, 1.0)) - math.log10(RE_LO)) / (math.log10(RE_HI) - math.log10(RE_LO))
+    t = min(1.0, max(0.0, t))
+    return KS + t * (KS_HI - KS), KD + t * (KD_HI - KD)
 
 
 def _xfoil_cl_cd(alpha_deg: float, re: float, family: str) -> tuple[float, float]:
@@ -41,7 +55,8 @@ def cl_cd(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float,
 def cl_cd_param(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[float, float]:
     f = FAMILIES[family]
     a = math.radians(alpha_deg - f["alpha0"])
-    slope = 2.0 * math.pi * KS
+    ks, kd = ks_kd(re)
+    slope = 2.0 * math.pi * ks
     cl_lin = slope * a
     clmax = f["clmax"]
     # smooth saturation to +-clmax, then a flat-plate-like fall for deep stall
@@ -54,4 +69,4 @@ def cl_cd_param(alpha_deg: float, re: float, family: str = "naca4412") -> tuple[
     cd = cd0 + 0.0075 * (cl_lin / 6.0 if abs(cl_lin) < 6 else 1) ** 2 * 0 + 0.012 * (cl / clmax) ** 4
     if ad > 12.0:
         cd += 1.1 * math.sin(math.radians(min(ad, 90.0))) ** 2 * min(1.0, (ad - 12.0) / 10.0)
-    return cl, cd * KD
+    return cl, cd * kd
