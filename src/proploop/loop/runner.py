@@ -36,6 +36,10 @@ class RunResult:
 
 def external_qprop(v: dict, res: dict) -> dict:
     """QPROP at the same geometry and rpm as the optimiser result. Imported lazily so tests can inject a fake."""
+    import sys
+    root = str(Path(__file__).resolve().parents[3])
+    if root not in sys.path:
+        sys.path.insert(0, root)      # `referee/` lives at the repo root, outside the installed package
     from referee.external import qprop
     bd = space.to_blade_dict(v, res["collective"])
     out = qprop.run_static(bd, res["rpm"], re=max(res["re_75"], 3e4))
