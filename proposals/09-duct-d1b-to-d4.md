@@ -34,3 +34,7 @@ Approve **D1b only** (recommended). D2, D3 and D4 each come back as their own ap
 
 ## Result of D1b (2026-11-28): NOT TESTABLE with the data in hand
 See `docs/duct-validation-d1b.md`. No blade geometry for the Abrego fan, Pereira is below the model's Reynolds range, and the figure of merit derived from the read-off curves (about 62%) differs from the paper's stated about 50%. Neither a pass nor a fail; D2 to D4 wait for Martin's choice of option (accept as ranking only, stop, or get better data).
+
+## Results of D1c and D1d (2026-11-28)
+- D1c (`docs/duct-validation-d1c.md`): the ducted blade-element model on the NASA 4 ft fan is within 10% at the two light blade angles and 11 to 22% high at the two heavy ones. **Fails** the 15% criterion.
+- D1d (`docs/duct-validation-d1d.md`): the NASA 7 ft ducted propeller gives a measured static figure of merit of about 0.8 (peak 0.81) on the exit-area basis; the model is optimistic by 5 to 15%. Proposed: cap the modelled duct figure of merit at 0.81 in D3 instead of retuning. Waiting for Martin.
