@@ -74,6 +74,21 @@ def test_gap_stop_expected_case(tmp_path):
     assert r.status == "stopped_gap" and r.batches == 1 and "Expected" in r.reason
 
 
+def test_gap_between_flag_and_hard_stop_continues_and_is_flagged(tmp_path):
+    r = runner.run(tmp_path, tmp_path / "d.sqlite", tmp_path / "ck.json", external=_fake_ext(0.2), batch=8, lhs_n=16, max_batches=2,
+                   today=dt.date(2026, 12, 1))
+    assert r.status == "budget" and r.batches == 2
+    st = json.loads((tmp_path / "ck.json").read_text())
+    assert all(g["flag"] for g in st["gaps"]) and all(abs(g["band"] - 0.2) < 1e-6 or g["band"] >= 0.15 for g in st["gaps"])
+
+
+def test_gap_just_under_flag_is_not_flagged(tmp_path):
+    runner.run(tmp_path, tmp_path / "d.sqlite", tmp_path / "ck.json", external=_fake_ext(0.05), batch=8, lhs_n=16, max_batches=1,
+               today=dt.date(2026, 12, 1))
+    st = json.loads((tmp_path / "ck.json").read_text())
+    assert not st["gaps"][0]["flag"] and st["gaps"][0]["band"] == 0.15
+
+
 def test_day_plateau_rule_stops_without_running(tmp_path):
     db = tmp_path / "d.sqlite"
     con = logdb.connect(db)
@@ -113,3 +128,12 @@ def test_summary_answers_four_questions(tmp_path):
     summary.write_daily(con, tmp_path, dt.date(2026, 12, 1), res)
     j = json.loads((tmp_path / "status.json").read_text())
     assert j["best_design"]["verification"] == "UNVERIFIED" and j["best_design"]["scope"] == "aero_only"
+
+
+def test_loop_report_states_the_ranking_band(tmp_path):
+    from proploop.loop import summary
+    db = tmp_path / "d.sqlite"
+    r = runner.run(tmp_path, db, tmp_path / "ck.json", external=_fake_ext(0.2), batch=8, lhs_n=16, max_batches=2, today=dt.date(2026, 12, 1))
+    path = summary.write_loop_report(logdb.connect(db), tmp_path, dt.date(2026, 12, 1), r)
+    text = path.read_text()
+    assert "Ranking band" in text and "indistinguishable" in text

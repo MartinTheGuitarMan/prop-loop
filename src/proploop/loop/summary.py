@@ -49,9 +49,17 @@ def answers(con) -> dict:
             bounds[b] = bounds.get(b, 0) + 1
     ext = con.execute("SELECT results_json FROM evaluations WHERE evaluator='external'").fetchall()
     gaps = [json.loads(e[0]) for e in ext]
+    gp = [g["gap_power"] for g in gaps[-3:] if isinstance(g.get("gap_power"), float) and math.isfinite(g["gap_power"])]
+    band = max(0.15, max(gp)) if gp else 0.15                     # proposals/10: ranking band = largest recent top-3 power gap, never under 15%
+    best_p = ds[0]["res"]["p_elec"] if ds else float("inf")
+    in_band = [d for d in ds if math.isfinite(d["res"]["p_elec"]) and d["res"]["p_elec"] <= best_p * (1 + band)]
+    def brng(get): vals = [get(d) for d in in_band]; return (min(vals), max(vals)) if vals else (float("nan"), float("nan"))
+    band_region = {"diameter_m": brng(lambda d: d["params"]["rotor_diameter"]), "tip_speed_ms": brng(lambda d: d["params"]["tip_speed"]),
+                   "n_blades": brng(lambda d: d["params"]["n_blades"]), "solidity": brng(lambda d: d["res"]["solidity"])}
     return {"n": n, "fail_counts": fails, "top_n": len(top), "binding_top": binding_top, "region": region, "bounds": bounds, "gaps": gaps,
             "outside_fraction": sum(d["outside"] for d in ds) / n if n else 0.0, "on_bound_fraction": sum(d["on_bound"] for d in ds) / n if n else 0.0,
-            "aero_feasible": sum(1 for d in ds if d["res"]["aero_feasible"]), "best": ds[0] if ds else None}
+            "aero_feasible": sum(1 for d in ds if d["res"]["aero_feasible"]), "best": ds[0] if ds else None,
+            "band": band, "n_in_band": len(in_band), "band_region": band_region}
 
 
 def write_loop_report(con, root: Path, today, result) -> Path:
@@ -64,6 +72,9 @@ def write_loop_report(con, root: Path, today, result) -> Path:
          f"Binding requirement among the best 5% ({a['top_n']} designs): " + ", ".join(f"{k}: {v}" for k, v in a["binding_top"].items()) + f". aero_feasible designs: {a['aero_feasible']}.", "",
          "## 2. Surviving design region (best 5% by objective)"]
     for k, (lo, hi) in a["region"].items():
+        L.append(f"- {k}: {lo:.3g} to {hi:.3g}")
+    L += ["", f"Ranking band (proposals/10): {100 * a['band']:.0f}% (largest recent top-3 power gap, never under 15%). **{a['n_in_band']} designs are within the band of the best and are indistinguishable; no ranking among them is claimed.** Their region:"]
+    for k, (lo, hi) in a["band_region"].items():
         L.append(f"- {k}: {lo:.3g} to {hi:.3g}")
     L += ["", "## 3. Optimiser vs QPROP gap on the checked top designs", "| diameter m | power gap | thrust gap |", "|---|---|---|"]
     for g in a["gaps"][-12:]:
@@ -87,7 +98,7 @@ def write_daily(con, root: Path, today, result) -> None:
     state = "stopped" if result.status in ("stopped_gap", "stopped_plateau_days") else "waiting at gate"
     needs = []
     if result.status == "stopped_gap":
-        needs.append("Optimiser vs QPROP gap above 15% stopped the loop (expected given the bias). Recommendation: fix the model (Reynolds-dependent correction, referee v2) before another loop.")
+        needs.append("Optimiser vs QPROP gap above the 30% hard stop (proposals/10) halted the loop. Recommendation: look at the model before another loop.")
     rep = report.Report(state=state, ran=True, progress=f"First loop {result.status}: {result.reason}. {a['n']} designs; best aero-only power "
                         f"{(best['res']['p_elec'] / 1000 if best else float('nan')):.1f} kW at 1,000 N (UNVERIFIED, ranking only).",
                         blockers=[result.reason] if result.status.startswith("stopped") else [], needs_martin=needs,

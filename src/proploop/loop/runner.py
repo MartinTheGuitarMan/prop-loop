@@ -19,7 +19,8 @@ from . import cmaes, evaluate as ev, space
 SEED = 20261127
 BATCH = 48
 LHS_N = 240
-GAP_STOP = 0.15
+GAP_FLAG = 0.15      # proposals/10: above this the gap is flagged in the report, the loop continues
+GAP_STOP = 0.30      # proposals/10 (amends proposals/05 stop rule 1, was 0.15): above this on the median power gap or any thrust gap, halt
 INRUN_PLATEAU = (3, 0.005)       # 3 batches, 0.5%
 DAY_PLATEAU = (5, 0.01)          # 5 run days, 1%
 
@@ -151,15 +152,17 @@ def run(root: Path, db_path: Path, ckpt_path: Path, *, evaluator: Callable = ev.
                                  thrust_n=ext["thrust"] if math.isfinite(ext["thrust"]) else None,
                                  results={"gap_power": gp, "gap_thrust": gt, "optimiser_p_shaft": r["p_shaft"], "diameter": v["rotor_diameter"]})
             gaps.append({"design_id": r["design_id"], "diameter": v["rotor_diameter"], "gap_power": gp, "gap_thrust": gt, "signed_power": (r["p_shaft"] - ext["p_shaft"]) / ext["p_shaft"] if ext["p_shaft"] else None})
-        st["gaps"].append({"batch": st["batches_total"], "top": gaps})
-        _atomic(ckpt_path, st)
-        # ---- stop rules
         pg = [g["gap_power"] for g in gaps if math.isfinite(g["gap_power"])]
         tg = [g["gap_thrust"] for g in gaps if math.isfinite(g["gap_thrust"])]
+        flagged = bool(pg) and (statistics.median(pg) > GAP_FLAG or (bool(tg) and max(tg) > GAP_FLAG))
+        band = max(GAP_FLAG, max(pg)) if pg else GAP_FLAG       # ranking band: largest top-3 power gap, never under 15%
+        st["gaps"].append({"batch": st["batches_total"], "top": gaps, "flag": flagged, "band": band})
+        _atomic(ckpt_path, st)
+        # ---- stop rules
         if pg and (statistics.median(pg) > GAP_STOP or (tg and max(tg) > GAP_STOP)):
             status = "stopped_gap"
             reason = (f"optimiser vs QPROP gap on the top 3: median power {100 * statistics.median(pg):.0f}%, max thrust {100 * max(tg) if tg else float('nan'):.0f}% "
-                      f"(limit {100 * GAP_STOP:.0f}%). Expected given the known thrust bias and different section constants")
+                      f"(hard stop {100 * GAP_STOP:.0f}%; flag above {100 * GAP_FLAG:.0f}%). Expected given the known thrust bias and different section constants")
             break
         n_p, tol = INRUN_PLATEAU
         h = st["best_hist"]
