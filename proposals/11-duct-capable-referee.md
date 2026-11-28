@@ -40,3 +40,7 @@ Tune any constant on the NASA data; read the held-out 7-foot data more than once
 
 ## Decision for Martin
 Approve E0 and E1 to E2 (build in staging, validate, report), with E3 and E4 as separate gates. Or approve E0 only, as the cheap first look. Recommended: E0 first, then E1 to E2.
+
+
+## Result of E0 (2026-11-28)
+See `docs/duct-e0-result.md`. XROTOR over-predicts power at the measured thrust by 12 to 23% while the optimiser under-predicts it by 4 to 17%: the tools bracket the measurement (figure of merit 0.65 to 0.69 and 0.80 to 0.91 against measured 0.75 to 0.82). Matching thrust at a fixed blade angle is not a fair test for this fan (tip angle ambiguous by 5 degrees, airfoil unknown). **Proposed amendment to E2, waiting for Martin:** pass criteria become power at the measured thrust and exit-area figure of merit, each within 10%; thrust and power at fixed angle are reported only.

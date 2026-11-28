@@ -29,14 +29,14 @@ def interp(xs, ys, x):
     return ys[0] if x < xs[0] else ys[-1]
 
 
-def prop_file(tip_angle: float, re_sec: float) -> str:
+def prop_file(tip_angle: float, re_sec: float, rpm: float) -> str:
     c = qprop.section_constants("naca4412", re_sec)
     a0 = -math.degrees(c["CL0"] / c["CLa"]) if c["CLa"] else 0.0
     n = 30
     xs = [d1c.R_OVER[0] + (1 - d1c.R_OVER[0]) * i / (n - 1) for i in range(n)]
-    L = ["NASA TN D-3122 4 ft fan, E0", "!         Rho          Vso          Rmu           Alt",
+    L = ["XROTOR VERSION:  7.54", "NASA TN D-3122 4 ft fan, E0", "!         Rho          Vso          Rmu           Alt",
          f"   {RHO:.4f}       340.00      0.17890E-04  0.00000E+00", "!         Rad          Vel          Adv          Rake",
-         f"  {R:.5f}      0.10000E-01  0.00000E+00  0.00000E+00", "!         XI0          XIW", f"  {d1c.R_OVER[0]:.5f}      {d1c.R_OVER[0]:.5f}",
+         f"  {R:.5f}      0.10000E-01  {0.01 / (rpm * 2 * math.pi / 60 * R):.5E}  0.00000E+00", "!         XI0          XIW", f"  {d1c.R_OVER[0]:.5f}      {d1c.R_OVER[0]:.5f}",
          "!  Naero", "     1", "!   Xisection", "  0.00000E+00", "!       A0deg        dCLdA        CLmax         CLmin",
          f"  {a0:.5f}   {c['CLa']:.5f}   {c['CLmax']:.5f}   {c['CLmin']:.5f}", "!  dCLdAstall     dCLstall      Cmconst         Mcrit",
          "  0.10000      0.10000     -0.10000      0.80000", "!       CDmin      CLCDmin     dCDdCL^2",
@@ -52,17 +52,20 @@ def prop_file(tip_angle: float, re_sec: float) -> str:
 
 def run(tip_angle: float, vrat: float, rpm: float, re_sec: float) -> dict:
     with tempfile.TemporaryDirectory() as t:
-        Path(t, "fan.prop").write_text(prop_file(tip_angle, re_sec))
+        Path(t, "fan.prop").write_text(prop_file(tip_angle, re_sec, rpm))
         script = f"load fan.prop\nvrat {vrat}\noper\nrpm {rpm}\n\n\nquit\n"
         p = subprocess.run(["perl", "-e", "alarm 60; exec @ARGV", str(XROTOR)], input=script, text=True, capture_output=True, cwd=t, timeout=90)
     out = p.stdout
-    m = re.search(r"thrust\(N\)\s*:\s*([-\d.Ee+]+)\s+power\(W\)\s*:\s*([-\d.Ee+]+)\s+torque\(N-m\):\s*([-\d.Ee+]+)", out)
-    tn = re.search(r"Tnacel\(N\)\s*:\s*([-\d.Ee+]+)", out)
+    ms = re.findall(r"thrust\(N\)\s*:\s*([-\d.Ee+]+)\s+power\(W\)\s*:\s*([-\d.Ee+]+)\s+torque\(N-m\):\s*([-\d.Ee+]+)", out)
+    tns = re.findall(r"Tnacel\(N\)\s*:\s*([-\d.Ee+]+)", out)
+    vds = re.findall(r"Vdisk/Vslip:\s*([-\d.Ee+]+)", out)
+    m = ms[-1] if ms else None             # the LAST block: the one after `oper` with the requested duct ratio (the first is XROTOR's solution at load, ratio 1)
+    tn = tns[-1] if tns else None
     if not m:
         return {"error": "no result parsed", "tail": out[-600:]}
-    T, P = float(m.group(1)), float(m.group(2))
+    T, P = float(m[0]), float(m[1])
     n_rps = rpm / 60
-    return {"thrust_n": T, "power_w": P, "tnacel_n": float(tn.group(1)) if tn else None,
+    return {"thrust_n": T, "power_w": P, "tnacel_n": float(tn) if tn else None, "vdisk_over_vslip": float(vds[-1]) if vds else None,
             "ct": T / (RHO * n_rps ** 2 * D ** 4), "cp": P / (RHO * n_rps ** 3 * D ** 5)}
 
 
@@ -77,7 +80,7 @@ def main() -> int:
             if "error" in r:
                 row[label] = r; continue
             row[label] = {"ct": round(r["ct"], 3), "cp": round(r["cp"], 3), "ct_err": round(r["ct"] / ct_m - 1, 3), "cp_err": round(r["cp"] / cp_m - 1, 3),
-                          "tnacel_over_thrust": round(r["tnacel_n"] / r["thrust_n"], 3) if r["tnacel_n"] and r["thrust_n"] else None}
+                          "tnacel_over_thrust": round(r["tnacel_n"] / r["thrust_n"], 3) if r["tnacel_n"] and r["thrust_n"] else None, "vdisk_over_vslip": r["vdisk_over_vslip"]}
         rows.append(row)
     out = {"rpm": round(rpm), "rows": rows}
     (root / "data" / "validation" / "duct-e0.json").write_text(json.dumps(out, indent=1))
