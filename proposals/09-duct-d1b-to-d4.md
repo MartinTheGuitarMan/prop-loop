@@ -31,3 +31,6 @@ D1b: about an hour of reading and a few minutes of compute. D2: code and tests o
 
 ## Decision for Martin
 Approve **D1b only** (recommended). D2, D3 and D4 each come back as their own approval. If D1b fails, the plan stops there.
+
+## Result of D1b (2026-11-28): NOT TESTABLE with the data in hand
+See `docs/duct-validation-d1b.md`. No blade geometry for the Abrego fan, Pereira is below the model's Reynolds range, and the figure of merit derived from the read-off curves (about 62%) differs from the paper's stated about 50%. Neither a pass nor a fail; D2 to D4 wait for Martin's choice of option (accept as ranking only, stop, or get better data).
