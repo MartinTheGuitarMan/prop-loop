@@ -21,8 +21,8 @@ Stop rule 2 (plateau: less than 1% over 5 run days, or less than 0.5% over 3 bat
 ## What it must not do
 Change a requirement; claim a design is feasible; loosen the 30% hard stop later without a new amendment; rank designs inside the band; hide the flag in the report.
 
-## What the loop will honestly show
-Early evidence says R3 (12 kW) is out of reach for an open rotor at 2.0 m (ideal 11.4 kW, so about 95% efficiency needed; best open design 16.3 kW) and marginal for a duct (see `docs/duct-d3-result.md`). The loop can confirm or refute that for the open rotor with the cross-check band attached. That is a result, not a failure.
+## What the loop will honestly show, and no target is given up
+Martin's comment (2026-11-28): "Too early to give up on some targets." Agreed and written in: **no requirement is changed or dropped, R3 (12 kW) included.** The evidence so far is that R3 is hard: ideal hover power at 1,000 N over 2.0 m is 11.4 kW, so an open rotor needs about 95% overall efficiency (best open design so far 16.3 kW), and a duct is marginal (`docs/duct-d3-result.md`). The loop reports where each requirement stands with the error band attached, as evidence for decisions that stay Martin's; it does not declare any target unreachable.
 
 ## Cost and effort
 A small change to `src/proploop/loop/runner.py` and `summary.py` (unlocked), tests for the new halt and the band logic, and one scheduled task. No lock re-run, no new data.
