@@ -55,3 +55,6 @@ Replaces criteria 1 and 2 above. Criteria 3 and 4 stand as written; 3 and 4 fail
 4. (unchanged) Held-out, read once: NASA 7-foot FM plateau 0.78 to 0.81 over 19 to 34 degrees within 10% (blade shape approximated from activity factor 504 and design lift coefficient 0.43; 3 blades; stated as an approximation; geometry from TN D-4142 Table I).
 Reported only, not criteria: thrust and power at the fixed blade angle; sensitivity of the result to the offset found.
 Also in advance: the momentum identity for a cylindrical duct (T_total / T_rotor = 2 within 5%) is a unit test, not a validation criterion. Tip clearance: ignored when clearance/D is under 1% (both NASA fans), and the referee flags any design above that as outside its validity. No fitted constants anywhere.
+
+## Result of E1 (2026-11-29): built, FAILS its own identity; E2 not run
+See `docs/duct-e1-result.md`. The model (rotor vortex rings, thick vortex-ring duct, Kutta with head rise) passes its component checks (sphere within 0.9%, D'Alembert residual falling with refinement, swirl-sign thrust relation) but gives rotor-to-total thrust 1.4 to 1.5 on the cylindrical duct where the identity needs 2.0 within 5%, so it does not go to E2 (no constant may be added to rescue it). E3 and E4 do not start. Waiting for Martin: park (recommended) or one more time-boxed step (free jet and wake alignment).
