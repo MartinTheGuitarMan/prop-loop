@@ -1,20 +1,26 @@
 {
  "schema_version": 1,
  "project": "prop-loop",
- "report_date": "2026-11-27",
- "generated_at": "2026-11-27T19:54:49+01:00",
- "state": "waiting at gate",
- "last_run_date": "2026-11-27",
- "progress": "Calibration pass done: optimiser passes open power, C-T 8 deg and held-out C-T 12 deg, fails open thrust (15.6%) and held-out V3; referee v2 keeps the momentum limit (FM 0.9975) but fails accuracy. Held-out read once. No search run.",
- "best_design": null,
+ "report_date": "2026-11-28",
+ "generated_at": "2026-11-28T11:25:23+01:00",
+ "state": "stopped",
+ "last_run_date": "2026-11-28",
+ "progress": "First loop stopped_gap: optimiser vs QPROP gap on the top 3: median power 14%, max thrust 21% (limit 15%). Expected given the known thrust bias and different section constants. 96 designs; best aero-only power 28.2 kW at 1,000 N (UNVERIFIED, ranking only).",
+ "best_design": {
+  "kind": "closest_infeasible",
+  "power_w_at_1000n": 28174.584129714036,
+  "binding_requirement": "R3",
+  "architecture": "open",
+  "design_id": 20,
+  "verification": "UNVERIFIED",
+  "scope": "aero_only"
+ },
  "blockers": [
-  "Validation still not passed (report 2): error grows with propeller size, likely Reynolds-number effects.",
-  "Referee v2 is only staged: referee/vortex.py needs replacing and a re-lock."
+  "optimiser vs QPROP gap on the top 3: median power 14%, max thrust 21% (limit 15%). Expected given the known thrust bias and different section constants"
  ],
  "needs_martin": [
-  "Approve proposals 03 and 04, then re-lock: cd ~/Code/prop-loop && scripts/install-lock.sh (after I copy the staged file in). Recommendation: yes.",
-  "Allow a Reynolds-dependent correction proposal with larger-prop data? Recommendation: yes, else accept v2 for ranking only."
+  "Optimiser vs QPROP gap above 15% stopped the loop (expected given the bias). Recommendation: fix the model (Reynolds-dependent correction, referee v2) before another loop."
  ],
- "next_plan": "After approval: move the staged referee into place, Martin re-locks, I re-run validation to confirm the numbers. No search before he accepts the validation.",
+ "next_plan": "Per Martin's decision.",
  "failed": null
 }
