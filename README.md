@@ -1,13 +1,24 @@
 # prop-loop
 
-Design loop for an electric air propulsor (1,000 N static, 2 m, 12 kW). Brief: `BRIEF.md`. Low priority: SkyLink wins.
+A just-for-fun experiment: can an AI-run design loop find a propeller (or ducted fan) for an electric air propulsor, 1,000 N of static thrust, 2 m diameter, at most 12 kW?
 
+This is a hobby project, not research, and it will not revolutionize aerodynamics. The point is to build the loop in the open, with criteria written down before each run, and to report failures as plainly as successes. Nothing here is a design you should fly.
+
+## What is in it
+- An optimiser (blade-element model) and a separate, locked referee (vortex wake) that judges its designs. The loop stops when the two disagree by more than a pre-set limit.
+- Pre-registered proposals in `proposals/`, and a result note in `docs/` for each step, including the ones that failed.
+- A duct study. The duct comes out as an unjudged ranking only, and an attempt at a duct-capable referee failed its own momentum check and is parked (`docs/duct-e1-result.md`).
+- Everything is written to be checked: the brief is `BRIEF.md`, the live state is `STATUS.md`.
+
+## Data
+All inputs are public reports and open datasets, and simulated numbers. The raw source PDFs and data files are not in this repo (`data/` is git-ignored); `docs/sources-manifest.md` says what was used and where it came from.
+
+## Run it
 ```
 uv sync
-uv run pytest -q          # offline
-uv run proploop preflight # pause flag, then hash lock
-uv run proploop report --state paused
-uv run proploop initdb
+uv run pytest -q
+uv run proploop preflight
 ```
-Hash lock design and limits: `docs/hash-lock.md`. Open questions: `proposals/00-ambiguities.md`.
-Local only, no remote. No physics model yet (waits for the Document gate).
+The referee tables (`referee/data/`) are git-ignored with the rest of `data/`, so the locked referee will not run from a fresh clone until they are regenerated; that is a known gap. The hash lock and idle-check scripts assume the author's own machines; read `docs/hash-lock.md` before running them.
+
+MIT licensed, see `LICENSE`.
