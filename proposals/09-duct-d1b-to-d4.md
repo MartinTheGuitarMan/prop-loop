@@ -44,3 +44,6 @@ Duct 11.4 kW against open 16.3 kW (ratio 0.70; seeds 2 and 3: 0.72 and 0.66), un
 
 ## Result of D4 (2026-11-28)
 Mass about 50 kg (limit 60) and length 0.8 m (limit 1.2) for the best ducted design: precondition P passes. But the motor does not fit in that design's hub; with the hub made big enough the duct needs 11.5 to 11.7 kW, under 12 kW only if its real figure of merit is at least about 0.78. See `docs/duct-d4-result.md`.
+
+## Duct line PARKED (2026-11-29, Martin: "Park it")
+The duct-capable referee (proposal 11) failed its own E1 identity and is parked; see `docs/duct-e1-result.md`. The duct stays an unjudged ranking, not a feasibility claim.

@@ -58,3 +58,8 @@ Also in advance: the momentum identity for a cylindrical duct (T_total / T_rotor
 
 ## Result of E1 (2026-11-29): built, FAILS its own identity; E2 not run
 See `docs/duct-e1-result.md`. The model (rotor vortex rings, thick vortex-ring duct, Kutta with head rise) passes its component checks (sphere within 0.9%, D'Alembert residual falling with refinement, swirl-sign thrust relation) but gives rotor-to-total thrust 1.4 to 1.5 on the cylindrical duct where the identity needs 2.0 within 5%, so it does not go to E2 (no constant may be added to rescue it). E3 and E4 do not start. Waiting for Martin: park (recommended) or one more time-boxed step (free jet and wake alignment).
+
+## PARKED (2026-11-29, Martin: "Park it")
+TLDR: the duct referee line is parked, because the E1 build failed its own cylindrical-duct identity (rotor-to-total thrust 1.4 to 1.5 against 2.0) and the fix would be a free-jet model of one to two more agent-days with no guarantee; nothing was run against NASA data, locked or pushed.
+- E2 (NASA comparison) and E3 (lock) do not run. `staging/referee_duct/` and `docs/duct-e1-result.md` stay as the record; no further work on this line unless Martin reopens it.
+- The duct result stays what proposal 09 says: an unjudged ranking under the 0.81 cap, with the 0.75 to 0.82 measured bracket.
