@@ -1,6 +1,6 @@
 # prop-loop
 
-A just-for-fun experiment: can an AI-run design loop find a propeller (or ducted fan) for an electric air propulsor, 1,000 N of static thrust, 2 m diameter, at most 12 kW?
+**An air propeller design experiment.** A just-for-fun project: can an AI-run design loop find an electric air propeller (open, or inside a duct) that gives 1,000 N of static thrust at 2 m diameter on at most 12 kW?
 
 This is a hobby project, not research, and it will not revolutionize aerodynamics. The point is to build the loop in the open, with criteria written down before each run, and to report failures as plainly as successes. Nothing here is a design you should fly.
 
